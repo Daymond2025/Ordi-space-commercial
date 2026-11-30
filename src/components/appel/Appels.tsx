@@ -357,10 +357,23 @@ export function AppelsProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    minuterie = setTimeout(() => void verifier(), 1500);
+    // Ouverte depuis la notification d'appel (?appel=) : écran de sonnerie tout de suite.
+    const depuisNotificationAppel = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("appel");
+    minuterie = setTimeout(() => void verifier(), depuisNotificationAppel ? 200 : 1500);
+
+    // App ouverte : un push d'appel arrive (service worker) → on vérifie sans attendre le prochain tour.
+    const surMessage = (e: MessageEvent) => {
+      if (e.data?.type === "notification-push" && e.data?.donnees?.type === "appel_entrant") {
+        clearTimeout(minuterie);
+        void verifier();
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", surMessage);
+
     return () => {
       arrete = true;
       clearTimeout(minuterie);
+      navigator.serviceWorker?.removeEventListener("message", surMessage);
     };
   }, [token, majEtat, jouer]);
 
