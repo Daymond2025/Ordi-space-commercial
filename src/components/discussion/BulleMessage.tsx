@@ -36,7 +36,7 @@ export function BulleMessage({ message, estMoi }: { message: MessageConversation
     return (
       <div>
         {message.type === "commande_creee" && donnees ? (
-          <CarteNouvelleCommande donnees={donnees as DonneesCommandeCreee} />
+          <CarteNouvelleCommande donnees={donnees as DonneesCommandeCreee} commandeId={message.commande_id} suivi={message.suivi_commande} />
         ) : message.type === "rapport" && donnees ? (
           <CarteRapportJour donnees={donnees as DonneesRapport} />
         ) : (
