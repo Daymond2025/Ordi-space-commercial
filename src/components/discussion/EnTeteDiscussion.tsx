@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, MonitorIcon } from "@/components/icons";
 import type { EnTeteConversation } from "@/lib/types";
+import { BoutonAppel } from "@/components/appel/BoutonAppel";
 
 const OPTIONS_FILTRE: { value: string; label: string }[] = [
   { value: "tous", label: "Toutes" },
@@ -22,8 +23,8 @@ type Props = {
   stats: EnTeteConversation;
   filtre: string;
   onFiltrer: (statut: string) => void;
-  /** Fournisseur du produit affiché — jamais exposé à ce rôle côté backend (voir lib/types.ts, ProduitDetail), bouton "Appeler" donc toujours désactivé. */
-  telephoneFournisseur: string | null;
+  /** Produit de la discussion : l'icône téléphone ouvre le choix d'appel (Coordination, Fournisseur, Commerciaux). */
+  produitId: number;
 };
 
 /**
@@ -31,7 +32,7 @@ type Props = {
  * components/discussion/EnTeteDiscussion.tsx (même écran d'origine, demande
  * explicite "mêmes écrans que chez le Coordinateur").
  */
-export function EnTeteDiscussion({ nomProduit, photo, stats, filtre, onFiltrer, telephoneFournisseur }: Props) {
+export function EnTeteDiscussion({ nomProduit, photo, stats, filtre, onFiltrer, produitId }: Props) {
   const [ouvert, setOuvert] = useState(false);
   const conteneurRef = useRef<HTMLDivElement>(null);
 
@@ -102,24 +103,7 @@ export function EnTeteDiscussion({ nomProduit, photo, stats, filtre, onFiltrer, 
           ) : null}
         </div>
 
-        {telephoneFournisseur ? (
-          <a
-            href={`tel:${telephoneFournisseur}`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-line"
-            aria-label="Appeler le fournisseur"
-          >
-            <Image src="/images/telephone.png" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
-          </a>
-        ) : (
-          <button
-            type="button"
-            disabled
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-line opacity-40"
-            aria-label="Numéro du fournisseur indisponible"
-          >
-            <Image src="/images/telephone.png" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
-          </button>
-        )}
+        <BoutonAppel produitId={produitId} />
       </div>
     </div>
   );

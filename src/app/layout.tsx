@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AuthProvider } from "@/context/AuthContext";
 import { EnregistrementServiceWorker } from "@/components/EnregistrementServiceWorker";
 import { NotificationsProvider } from "@/components/notifications/Notifications";
+import { AppelsProvider } from "@/components/appel/Appels";
 import { SuiviNavigation } from "@/lib/navigation";
 import "./globals.css";
 
@@ -48,7 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <EnregistrementServiceWorker />
         <SuiviNavigation />
         <AuthProvider>
-          <NotificationsProvider>{children}</NotificationsProvider>
+          <NotificationsProvider>
+            <AppelsProvider>{children}</AppelsProvider>
+          </NotificationsProvider>
         </AuthProvider>
       </body>
     </html>

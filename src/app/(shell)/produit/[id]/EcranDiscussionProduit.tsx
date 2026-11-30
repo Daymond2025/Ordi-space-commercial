@@ -103,7 +103,7 @@ export function EcranDiscussionProduit({ produitId }: { produitId: number }) {
         stats={conversation?.en_tete ?? { recues: 0, livrees: 0, annulees: 0, en_cours: 0 }}
         filtre={filtre}
         onFiltrer={setFiltre}
-        telephoneFournisseur={produit?.fournisseur?.user?.telephone ?? null}
+        produitId={produitId}
       />
 
       {/* Le "+" est posé sur ce conteneur (relative), HORS de la zone qui
