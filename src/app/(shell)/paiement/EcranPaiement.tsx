@@ -65,12 +65,12 @@ export function EcranPaiement() {
   const [periode, setPeriode] = useState<PeriodeEspace>("semaine");
   const [donnees, setDonnees] = useState<DonneesPortefeuille | null>(null);
   const [feuilleRetraitOuverte, setFeuilleRetraitOuverte] = useState(false);
+  // Avant : une erreur laissait l'écran sur « Chargement… » sans fin.
+  const [erreur, setErreur] = useState(false);
+  const [essai, setEssai] = useState(0);
 
   function chargerPortefeuille() {
-    if (!token) return;
-    apiFetch<DonneesPortefeuille>(`/commercial/espace/portefeuille?periode=${periode}`, { token })
-      .then(setDonnees)
-      .catch(() => setDonnees(null));
+    setEssai((e) => e + 1);
   }
 
   useEffect(() => {
@@ -79,16 +79,18 @@ export function EcranPaiement() {
 
     apiFetch<DonneesPortefeuille>(`/commercial/espace/portefeuille?periode=${periode}`, { token })
       .then((data) => {
-        if (!annule) setDonnees(data);
+        if (annule) return;
+        setDonnees(data);
+        setErreur(false);
       })
       .catch(() => {
-        if (!annule) setDonnees(null);
+        if (!annule) setErreur(true);
       });
 
     return () => {
       annule = true;
     };
-  }, [token, periode]);
+  }, [token, periode, essai]);
 
   // Number(...) impératif : montant est un decimal:2 Laravel, sérialisé en
   // chaîne ("5000.00") — un simple "+" concatène au lieu d'additionner dès
@@ -156,10 +158,21 @@ export function EcranPaiement() {
 
       <div className="flex flex-1 flex-col px-4">
 
-        {donnees === null ? (
+        {erreur && donnees === null ? (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-sm text-brand-muted">Impossible de charger tes paiements. Vérifie ta connexion.</p>
+            <button type="button" onClick={chargerPortefeuille} className="rounded-full bg-[color:var(--brand-blue-end)] px-4 py-2 text-xs font-bold text-white">
+              Réessayer
+            </button>
+          </div>
+        ) : donnees === null ? (
           <p className="py-10 text-center text-sm text-brand-muted">Chargement…</p>
         ) : donnees.transactions.length === 0 ? (
-          <p className="py-10 text-center text-sm text-brand-muted">Aucune transaction pour l&apos;instant.</p>
+          <p className="py-10 text-center text-sm text-brand-muted">
+            {donnees.solde > 0
+              ? "Aucune transaction sur cette période. Choisis une période plus large pour voir l'historique."
+              : "Aucune transaction pour l'instant : tes commissions apparaîtront ici dès qu'une commande est confirmée."}
+          </p>
         ) : (
           <div className="mt-4 flex flex-col gap-3 pb-6">
             {donnees.transactions.map((transaction) => (
