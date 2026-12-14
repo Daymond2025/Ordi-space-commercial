@@ -159,6 +159,8 @@ export type Tutoriel = {
   titre: string;
   type: TypeTutoriel;
   url_video: string | null;
+  /** Vidéo téléversée par l'Admin (URL publique) — alternative au lien YouTube. */
+  fichier_video: string | null;
   id_video_youtube: string | null;
   contenu: string | null;
   image_couverture: string | null;

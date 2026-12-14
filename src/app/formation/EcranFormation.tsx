@@ -77,8 +77,13 @@ export function EcranFormation() {
                 className="overflow-hidden rounded-2xl bg-white text-left shadow-sm"
               >
                 <div className="relative aspect-[16/10]">
-                  <Image src={couvertureTutoriel(formation)} alt="" fill className="object-cover" sizes="(max-width: 480px) 100vw, 402px" />
-                  {formation.id_video_youtube ? (
+                  {!formation.image_couverture && formation.fichier_video ? (
+                    // Vidéo téléversée sans couverture : une image de la vidéo sert d'aperçu.
+                    <video src={`${formation.fichier_video}#t=1`} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-cover" />
+                  ) : (
+                    <Image src={couvertureTutoriel(formation)} alt="" fill className="object-cover" sizes="(max-width: 480px) 100vw, 402px" />
+                  )}
+                  {formation.id_video_youtube || formation.fichier_video ? (
                     <span className="absolute inset-0 flex items-center justify-center bg-black/15">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-brand-ink">
                         <PlayIcon className="h-5 w-5" />

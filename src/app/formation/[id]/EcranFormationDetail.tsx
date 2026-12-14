@@ -66,6 +66,16 @@ export function EcranFormationDetail({ id }: { id: string }) {
             allowFullScreen
             className="h-full w-full"
           />
+        ) : tutoriel.fichier_video ? (
+          <video
+            src={tutoriel.fichier_video}
+            poster={tutoriel.image_couverture ?? undefined}
+            controls
+            playsInline
+            preload="metadata"
+            controlsList="nodownload"
+            className="h-full w-full bg-black object-contain"
+          />
         ) : (
           <Image src={tutoriel.image_couverture ?? COUVERTURE} alt="" fill className="object-cover" sizes="100vw" />
         )}
