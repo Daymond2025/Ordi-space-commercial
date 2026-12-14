@@ -32,10 +32,16 @@ export function CarteNouvelleCommande({
   const [ouvert, setOuvert] = useState(true);
   const statut = suivi?.statut ?? null;
   const destination = commandeId ? `/commande/${commandeId}` : null;
+  // Chaque statut a sa carte : en-tête et barre du bas prennent la couleur
+  // et le titre du statut courant. Noir « Nouvelle commande » tant que la
+  // commande n'a pas quitté son statut initial (en_attente).
+  const estNouvelle = !statut || statut === "en_attente";
+  const fond = estNouvelle ? "#000000" : DEGRADE_STATUT[statut ?? ""] ?? "#000000";
+  const titre = estNouvelle ? "Nouvelle commande" : LIBELLES_STATUT[statut ?? ""] ?? statut;
 
   return (
     <div className="mx-4 overflow-hidden rounded-[9px] bg-white">
-      <button type="button" onClick={() => setOuvert((v) => !v)} className="relative flex w-full items-center justify-center bg-black px-3.5 py-2.5">
+      <button type="button" onClick={() => setOuvert((v) => !v)} style={{ background: fond }} className="relative flex w-full items-center justify-center px-3.5 py-2.5">
         {suivi && suivi.nouvelles_activites > 0 ? (
           <span className="absolute left-3 flex items-center gap-1.5">
             <span className="relative flex h-5 w-5 items-center justify-center">
@@ -46,7 +52,7 @@ export function CarteNouvelleCommande({
             </span>
           </span>
         ) : null}
-        <span className="text-xs font-extrabold uppercase tracking-wide text-white">Nouvelle commande</span>
+        <span className="text-xs font-extrabold uppercase tracking-wide text-white">{titre}</span>
 
         <span className="absolute right-3 flex h-[22px] w-[23px] shrink-0 items-center justify-center rounded-full bg-white">
           <ChevronDownIcon className={`h-3.5 w-3.5 text-black transition-transform duration-200 ${ouvert ? "rotate-180" : ""}`} />
@@ -55,12 +61,6 @@ export function CarteNouvelleCommande({
 
       {statut ? (
         <div className="flex flex-wrap items-center gap-2 px-3.5 pt-3">
-          <span
-            className="whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white"
-            style={{ background: DEGRADE_STATUT[statut] ?? DEGRADE_STATUT.en_attente }}
-          >
-            {LIBELLES_STATUT[statut] ?? statut}
-          </span>
           {commandeId ? <span className="whitespace-nowrap text-[11px] font-semibold text-brand-muted">Commande n°{commandeId}</span> : null}
         </div>
       ) : null}
@@ -92,12 +92,13 @@ export function CarteNouvelleCommande({
             <button
               type="button"
               onClick={() => router.push(destination)}
-              className="flex w-full items-center justify-center gap-1 bg-black py-2 text-xs font-bold text-white"
+              style={{ background: fond }}
+              className="flex w-full items-center justify-center gap-1 py-2 text-xs font-bold text-white"
             >
               Voir la commande <ChevronRightIcon className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <div className="h-4 w-full bg-black" />
+            <div className="h-4 w-full" style={{ background: fond }} />
           )}
         </>
       ) : null}
