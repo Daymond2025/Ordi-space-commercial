@@ -77,6 +77,8 @@ export type ProduitActifCommercial = {
   produit_id: number;
   nom_produit: string;
   photo: string | null;
+  /** Assigné par le Coordinateur/l'Admin (carte affichée même sans commande). */
+  assigne?: boolean;
   statistiques: StatistiquesProduitActif;
   derniere_activite: string | null;
 };
