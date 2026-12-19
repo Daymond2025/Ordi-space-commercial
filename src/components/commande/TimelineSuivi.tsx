@@ -15,6 +15,11 @@ function resoudreEtape(entree: SuiviEntree): { image: string | null; label: stri
     return { image: "/images/commande-passer.png", label: "Commande passée", couleur: "text-[color:var(--brand-blue-end)]" };
   }
 
+  // Correction par le commercial (nom, numéro, lieu, date) — le détail liste ce qui a changé.
+  if (entree.action === "commande_modifiee") {
+    return { image: null, label: "Commande modifiée", couleur: "text-[color:var(--brand-blue-end)]" };
+  }
+
   const statutApres = entree.donnees?.statut_apres;
 
   if (statutApres === "en_attente") {

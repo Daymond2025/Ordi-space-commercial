@@ -13,7 +13,16 @@ import { BarreDeSaisie } from "@/components/discussion/BarreDeSaisie";
 import { useDefilementBas } from "@/lib/defilement";
 import { TimelineSuivi } from "@/components/commande/TimelineSuivi";
 import { FeuilleChangementStatut } from "@/components/commande/FeuilleChangementStatut";
-import type { CommandeDetail, DonneesCommandeCreee, MessageConversation, SuiviEntree } from "@/lib/types";
+import { FeuilleModificationCommande } from "@/components/commande/FeuilleModificationCommande";
+import { FeuilleSuppressionCommande } from "@/components/commande/FeuilleSuppressionCommande";
+import type {
+  ActionsCommande,
+  CommandeDetail,
+  DonneesCommandeCreee,
+  LivraisonModifiable,
+  MessageConversation,
+  SuiviEntree,
+} from "@/lib/types";
 import { useRetour } from "@/lib/navigation";
 
 function formaterDateCommande(iso: string): string {
@@ -33,6 +42,10 @@ function formaterDateCommande(iso: string): string {
  * avec le Coordinateur : FeuilleChangementStatut n'offre que 3 statuts
  * (décision PDG, voir CommandeController::changerStatut()) — pas de
  * "Envoyer à un livreur"/"Commande Terminée", qui restent sa main.
+ * En plus, le commercial corrige sa commande (nom, numéro, lieu, date) tant
+ * qu'aucun livreur ne l'a, et la supprime tant que son statut n'a jamais
+ * changé — boutons pilotés par `meta.actions` (Commande::
+ * estModifiableParCommercial()/estSupprimableParCommercial()).
  */
 export function EcranCommande({ commandeId }: { commandeId: number }) {
   const { token, user } = useAuth();
@@ -44,6 +57,13 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
   const [suivi, setSuivi] = useState<SuiviEntree[] | null>(null);
   const [messages, setMessages] = useState<MessageConversation[]>([]);
   const [feuilleStatutOuverte, setFeuilleStatutOuverte] = useState(false);
+  const [actions, setActions] = useState<ActionsCommande | null>(null);
+  const [livraison, setLivraison] = useState<LivraisonModifiable | null>(null);
+  const [feuilleModificationOuverte, setFeuilleModificationOuverte] = useState(false);
+  const [feuilleSuppressionOuverte, setFeuilleSuppressionOuverte] = useState(false);
+  // Après suppression : page précédente de l'app, sinon la discussion du produit.
+  const produitId = commande?.lignes?.[0]?.produit_id ?? null;
+  const retourApresSuppression = useRetour(produitId ? `/produit/${produitId}` : "/");
   // Fil façon WhatsApp : l'API renvoie le plus récent en premier, on
   // l'affiche du plus ancien (haut) au plus récent (bas, près de la saisie).
   const messagesChrono = [...messages].reverse();
@@ -56,6 +76,8 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
     const { data, meta } = await apiFetchAvecMeta<CommandeDetail>(`/commandes/${commandeId}`, { token });
     setCommande(data);
     setApercu((meta.apercu as DonneesCommandeCreee) ?? null);
+    setActions((meta.actions as ActionsCommande) ?? null);
+    setLivraison((meta.livraison as LivraisonModifiable) ?? null);
   }
 
   async function chargerMessages() {
@@ -77,6 +99,8 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
         if (annule) return;
         setCommande(data);
         setApercu((meta.apercu as DonneesCommandeCreee) ?? null);
+        setActions((meta.actions as ActionsCommande) ?? null);
+        setLivraison((meta.livraison as LivraisonModifiable) ?? null);
       })
       .catch(() => {});
 
@@ -219,6 +243,29 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
             ) : (
               <p className="py-10 text-center text-sm text-brand-muted">Chargement…</p>
             )}
+
+            {apercu && (actions?.modifiable || actions?.supprimable) ? (
+              <div className="flex gap-3">
+                {actions.modifiable ? (
+                  <button
+                    type="button"
+                    onClick={() => setFeuilleModificationOuverte(true)}
+                    className="bg-gradient-espace h-11 flex-1 rounded-full text-sm font-bold text-white"
+                  >
+                    Modifier la commande
+                  </button>
+                ) : null}
+                {actions.supprimable ? (
+                  <button
+                    type="button"
+                    onClick={() => setFeuilleSuppressionOuverte(true)}
+                    className="h-11 flex-1 rounded-full border border-rose-300 bg-white text-sm font-bold text-rose-500"
+                  >
+                    Supprimer
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           <BarreDeSaisie
@@ -266,6 +313,34 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
             if (onglet === "suivi") {
               apiFetch<SuiviEntree[]>(`/commandes/${commandeId}/suivi`, { token }).then(setSuivi);
             }
+          }}
+        />
+      ) : null}
+
+      {feuilleModificationOuverte && token && apercu ? (
+        <FeuilleModificationCommande
+          commandeId={commandeId}
+          produitId={produitId}
+          token={token}
+          apercu={apercu}
+          livraison={livraison}
+          onFermer={() => setFeuilleModificationOuverte(false)}
+          onApplique={(nouvelApercu) => {
+            setFeuilleModificationOuverte(false);
+            setApercu(nouvelApercu);
+            chargerCommande().catch(() => {});
+          }}
+        />
+      ) : null}
+
+      {feuilleSuppressionOuverte && token ? (
+        <FeuilleSuppressionCommande
+          commandeId={commandeId}
+          token={token}
+          onFermer={() => setFeuilleSuppressionOuverte(false)}
+          onSupprimee={() => {
+            setFeuilleSuppressionOuverte(false);
+            retourApresSuppression();
           }}
         />
       ) : null}

@@ -297,6 +297,27 @@ export type CommandeDetail = {
   id: number;
   statut_commande: string;
   date_commande: string;
+  /** Produit vendu (1re ligne) : barème des frais lors d'une correction du lieu. */
+  lignes?: { produit_id: number }[];
+};
+
+/**
+ * `meta.actions` de GET /commandes/{id} pour ce rôle : boutons de l'écran
+ * détail — voir Commande::estModifiableParCommercial() (aucun livreur, ni
+ * en livraison/livrée/annulée) et estSupprimableParCommercial() (statut
+ * jamais changé).
+ */
+export type ActionsCommande = {
+  modifiable: boolean;
+  supprimable: boolean;
+};
+
+/** `meta.livraison` de GET /commandes/{id} : valeurs actuelles pour préremplir la correction. */
+export type LivraisonModifiable = {
+  localite_id: number | null;
+  precision: string | null;
+  date_livraison_prevue: string | null;
+  frais_livraison: number;
 };
 
 export type MessageAuteur = {
