@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { apiFetch, apiFetchAvecMeta } from "@/lib/api";
 import { LIBELLES_STATUT } from "@/lib/statuts";
 import { partager } from "@/lib/partage";
-import { ChevronLeftIcon, ChevronDownIcon, FlagIcon, MonitorIcon, ShareIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronDownIcon, FlagIcon, MonitorIcon, ShareIcon, WhatsappIcon } from "@/components/icons";
 import { DetailCommande } from "@/components/discussion/DetailCommande";
 import { BulleMessage } from "@/components/discussion/BulleMessage";
 import { BarreDeSaisie } from "@/components/discussion/BarreDeSaisie";
@@ -15,6 +15,7 @@ import { TimelineSuivi } from "@/components/commande/TimelineSuivi";
 import { FeuilleChangementStatut } from "@/components/commande/FeuilleChangementStatut";
 import { FeuilleModificationCommande } from "@/components/commande/FeuilleModificationCommande";
 import { FeuilleSuppressionCommande } from "@/components/commande/FeuilleSuppressionCommande";
+import { FeuilleWhatsappClient } from "@/components/commande/FeuilleWhatsappClient";
 import type {
   ActionsCommande,
   CommandeDetail,
@@ -61,6 +62,8 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
   const [livraison, setLivraison] = useState<LivraisonModifiable | null>(null);
   const [feuilleModificationOuverte, setFeuilleModificationOuverte] = useState(false);
   const [feuilleSuppressionOuverte, setFeuilleSuppressionOuverte] = useState(false);
+  const [feuilleWhatsappOuverte, setFeuilleWhatsappOuverte] = useState(false);
+  const [lienAppClient, setLienAppClient] = useState<string | null>(null);
   // Après suppression : page précédente de l'app, sinon la discussion du produit.
   const produitId = commande?.lignes?.[0]?.produit_id ?? null;
   const retourApresSuppression = useRetour(produitId ? `/produit/${produitId}` : "/");
@@ -78,6 +81,7 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
     setApercu((meta.apercu as DonneesCommandeCreee) ?? null);
     setActions((meta.actions as ActionsCommande) ?? null);
     setLivraison((meta.livraison as LivraisonModifiable) ?? null);
+    setLienAppClient((meta.lien_app_client as string | null) ?? null);
   }
 
   async function chargerMessages() {
@@ -101,6 +105,7 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
         setApercu((meta.apercu as DonneesCommandeCreee) ?? null);
         setActions((meta.actions as ActionsCommande) ?? null);
         setLivraison((meta.livraison as LivraisonModifiable) ?? null);
+        setLienAppClient((meta.lien_app_client as string | null) ?? null);
       })
       .catch(() => {});
 
@@ -204,9 +209,21 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
                 ) : null}
               </div>
               {apercu.telephone ? (
-                <a href={`tel:${apercu.telephone}`} className="mt-1.5 block text-sm font-semibold text-[color:var(--brand-blue-end)]">
-                  {apercu.telephone}
-                </a>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <a href={`tel:${apercu.telephone}`} className="text-sm font-semibold text-[color:var(--brand-blue-end)]">
+                    {apercu.telephone}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setFeuilleWhatsappOuverte(true)}
+                    aria-label="Écrire au client sur WhatsApp"
+                    style={{ background: "linear-gradient(93.35deg, #36CE00 0%, #00D8A4 118.39%)" }}
+                    className="flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-white"
+                  >
+                    <WhatsappIcon className="h-3.5 w-3.5" />
+                    WhatsApp
+                  </button>
+                </div>
               ) : null}
             </div>
           </div>
@@ -330,6 +347,16 @@ export function EcranCommande({ commandeId }: { commandeId: number }) {
             setApercu(nouvelApercu);
             chargerCommande().catch(() => {});
           }}
+        />
+      ) : null}
+
+      {feuilleWhatsappOuverte && token && apercu?.telephone ? (
+        <FeuilleWhatsappClient
+          token={token}
+          nomClient={apercu.nom_client}
+          telephone={apercu.telephone}
+          lienAppClient={lienAppClient}
+          onFermer={() => setFeuilleWhatsappOuverte(false)}
         />
       ) : null}
 
